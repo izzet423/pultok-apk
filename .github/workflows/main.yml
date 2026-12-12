@@ -1,0 +1,16 @@
+name: Sign APK
+on: [workflow_dispatch]
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign APK with Android SDK
+        run: |
+          keytool -genkey -v -keystore pultok.keystore -alias pultok -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=PulTok,O=PulTok,C=AZ"
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name "apksigner" | sort -r | head -n 1)
+          $APKSIGNER sign --ks pultok.keystore --ks-pass pass:123456 --key-pass pass:123456 --out PulTok-signed.apk PulTok-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PulTok-signed-apk
+          path: PulTok-signed.apk
